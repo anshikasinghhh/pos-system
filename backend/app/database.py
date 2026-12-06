@@ -53,7 +53,9 @@ is_production = (
 )
 
 if is_production and not configured_uri:
-    raise RuntimeError("MONGODB_URI must be configured in production.")
+	print("MongoDB error type:", type(e).__name__)
+	print("MongoDB error details:", str(e)[:500])
+	raise RuntimeError("Unable to connect using MONGODB_URI.") from e
 
 preferred_uris = (
     [configured_uri]
@@ -66,7 +68,7 @@ last_error = None
 
 for uri in preferred_uris:
     try:
-        client = MongoClient(uri, serverSelectionTimeoutMS=3000)
+        client = MongoClient(uri, serverSelectionTimeoutMS=10000,connectTimeoutMS=10000,)
         client.admin.command("ping")
         MONGO_URI = uri
         print("MongoDB Connected Successfully")
@@ -74,9 +76,9 @@ for uri in preferred_uris:
     except Exception as e:
         last_error = e
         if configured_uri:
-            raise RuntimeError(
-                "Unable to connect using MONGODB_URI; check the Atlas URI, credentials, and network access."
-            ) from None
+            print("MongoDB error type:", type(e).__name__)
+            print("MongoDB error details:", str(e)[:500])
+            raise RuntimeError("Unable to connect using MONGODB_URI.") from e
         continue
 
 if MONGO_URI is None:

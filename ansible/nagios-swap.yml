@@ -1,0 +1,39 @@
+---
+- name: Configure persistent swap on Nagios server
+  hosts: nagios
+  become: true
+  gather_facts: true
+
+  tasks:
+    - name: Check whether swap file exists
+      ansible.builtin.stat:
+        path: /swapfile
+      register: swap_file
+
+    - name: Create 1 GB swap file if missing
+      ansible.builtin.command:
+        cmd: fallocate -l 1G /swapfile
+        creates: /swapfile
+      when: not swap_file.stat.exists
+
+    - name: Set secure swap file permissions
+      ansible.builtin.file:
+        path: /swapfile
+        owner: root
+        group: root
+        mode: '0600'
+
+    - name: Ensure swap file is listed in fstab
+      ansible.builtin.lineinfile:
+        path: /etc/fstab
+        line: '/swapfile none swap sw 0 0'
+        state: present
+
+    - name: Check active swap devices
+      ansible.builtin.command: swapon --show=NAME --noheadings
+      register: active_swaps
+      changed_when: false
+
+    - name: Enable swap file if not already active
+      ansible.builtin.command: swapon /swapfile
+      when: "'/swapfile' not in active_swaps.stdout_lines"

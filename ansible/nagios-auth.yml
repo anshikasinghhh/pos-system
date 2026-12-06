@@ -1,0 +1,35 @@
+
+---
+- name: Enable secure Nagios authentication
+  hosts: nagios
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Enable Nagios CGI authentication
+      ansible.builtin.lineinfile:
+        path: /etc/nagios4/cgi.cfg
+        regexp: '^use_authentication='
+        line: 'use_authentication=1'
+        backup: true
+
+    - name: Allow my public IP to access Nagios dashboard
+      ansible.builtin.lineinfile:
+        path: /etc/apache2/conf-available/nagios4-cgi.conf
+        regexp: '^\s*Require ip'
+        line: '    Require ip 49.156.80.24 127.0.0.1 ::1'
+        backup: true
+
+    - name: Validate Apache configuration
+      ansible.builtin.command: apache2ctl configtest
+      changed_when: false
+
+    - name: Restart Apache
+      ansible.builtin.service:
+        name: apache2
+        state: restarted
+
+    - name: Restart Nagios
+      ansible.builtin.service:
+        name: nagios4
+        state: restarted

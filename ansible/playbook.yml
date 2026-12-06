@@ -1,0 +1,28 @@
+---
+- name: SmartPOS server configuration checks
+  hosts: smartpos
+  become: false
+  gather_facts: true
+
+  tasks:
+    - name: Display server operating system
+      ansible.builtin.debug:
+        msg: "Server OS: {{ ansible_distribution }} {{ ansible_distribution_version }}"
+
+    - name: Display server memory
+      ansible.builtin.debug:
+        msg: "Total memory: {{ ansible_memtotal_mb }} MB"
+
+    - name: Display server architecture
+      ansible.builtin.debug:
+        msg: "Architecture: {{ ansible_architecture }}"
+
+    - name: Check Docker installation
+      ansible.builtin.command: docker --version
+      register: docker_version
+      changed_when: false
+      failed_when: false
+
+    - name: Display Docker version
+      ansible.builtin.debug:
+        msg: "{{ docker_version.stdout | default('Docker is not installed') }}"

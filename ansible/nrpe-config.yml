@@ -1,0 +1,19 @@
+
+---
+- name: Configure NRPE on SmartPOS
+  hosts: smartpos
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Allow Nagios monitoring server
+      ansible.builtin.lineinfile:
+        path: /etc/nagios/nrpe.cfg
+        regexp: '^allowed_hosts='
+        line: 'allowed_hosts=127.0.0.1,::1,172.31.14.206'
+        backup: true
+
+    - name: Restart NRPE service
+      ansible.builtin.service:
+        name: nagios-nrpe-server
+        state: restarted

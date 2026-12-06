@@ -1,0 +1,25 @@
+
+---
+- name: Install NRPE monitoring agent on SmartPOS
+  hosts: smartpos
+  become: true
+  gather_facts: true
+
+  tasks:
+    - name: Update apt package cache
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Install NRPE and monitoring plugins
+      ansible.builtin.apt:
+        name:
+          - nagios-nrpe-server
+          - monitoring-plugins
+        state: present
+
+    - name: Enable and start NRPE service
+      ansible.builtin.service:
+        name: nagios-nrpe-server
+        state: started
+        enabled: true

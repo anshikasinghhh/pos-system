@@ -54,14 +54,11 @@
 #     "role": "admin"
 # })
 #     return {"message": "Inserted successfully"}
-
 import os
-
-from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from config import ALLOWED_ORIGINS
 
-load_dotenv()
 
 # Import routes
 
@@ -89,7 +86,7 @@ allowed_origins = list(dict.fromkeys(
 
 app.add_middleware(
 	CORSMiddleware,
-	allow_origins=allowed_origins,
+	allow_origins=ALLOWED_ORIGINS,
 	allow_credentials=True,
 	allow_methods=["*"],
 	allow_headers=["*"],

@@ -11,3 +11,37 @@ node_modules/
 # Build files
 dist/
 build/
+# Terraform
+terraform/.terraform/
+terraform/*.tfstate
+terraform/*.tfstate.*
+terraform/*.tfplan
+terraform/crash.log
+terraform/terraform-state-backup.json
+# Ansible local configuration and secrets
+ansible/inventory.ini
+ansible/*.pem
+ansible/vault_password_file
+# Python virtual environments
+.venv/
+.venv-linux/
+backend/.venv/
+backend/.venv-linux/
+
+# Python cache
+*.py[cod]
+
+# Environment files
+.env.*
+!.env.example
+
+# Terraform
+.terraform.lock.hcl
+# Ansible private inventory
+ansible/inventory.ini
+
+# Terraform state and backups
+terraform/*.tfstate
+terraform/*.tfstate.*
+terraform/terraform-state-backup.json
+terraform/.terraform/

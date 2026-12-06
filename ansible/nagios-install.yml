@@ -1,0 +1,51 @@
+
+---
+- name: Install Nagios monitoring server
+  hosts: nagios
+  become: true
+  gather_facts: true
+
+  tasks:
+    - name: Update apt package cache
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Install Nagios and monitoring plugins
+      ansible.builtin.apt:
+        name:
+          - nagios4
+          - monitoring-plugins
+          - nagios-nrpe-plugin
+        state: present
+
+    - name: Deploy custom SmartPOS NRPE host check
+      ansible.builtin.copy:
+        src: nrpe-host-check.cfg
+        dest: /etc/nagios4/conf.d/nrpe-host-check.cfg
+        owner: root
+        group: root
+        mode: '0644'
+
+    - name: Deploy SmartPOS host and service definitions
+      ansible.builtin.copy:
+        src: smartpos-host.cfg
+        dest: /etc/nagios4/conf.d/smartpos-host.cfg
+        owner: root
+        group: root
+        mode: '0644'
+
+    - name: Enable and start Nagios service
+      ansible.builtin.service:
+        name: nagios4
+        state: started
+        enabled: true
+
+    - name: Check Nagios service status
+      ansible.builtin.command: systemctl is-active nagios4
+      register: nagios_status
+      changed_when: false
+
+    - name: Display Nagios service status
+      ansible.builtin.debug:
+        msg: "Nagios service status: {{ nagios_status.stdout }}"
